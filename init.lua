@@ -83,8 +83,6 @@ I hope you enjoy your Neovim journey,
 
 P.S. You can delete this when you're done too. It's your config now! :)
 --]]
--- Debugging
--- require 'dap-go'
 -- Set <space> as the leader key
 -- See `:help mapleader`
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -202,17 +200,7 @@ vim.opt.rtp:prepend(lazypath)
 -- NOTE: Here is where you install your plugins.
 require('lazy').setup({
     -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
-    -- Debugging plugins
-    {
-        'mfussenegger/nvim-dap',
-    },
-    {
-        'leoluz/nvim-dap-go',
-        config = function()
-            require('dap-go').setup()
-            require 'dap-config'
-        end,
-    },
+    -- Debugging is configured in kickstart.plugins.debug below.
     'tpope/vim-sleuth', -- Detect tabstop and shiftwidth automatically
     'github/copilot.vim',
     -- GO plugins
@@ -628,7 +616,13 @@ require('lazy').setup({
                 clangd = {},
                 -- gopls = {},
                 -- pyright = {},
-                -- rust_analyzer = {},
+                rust_analyzer = {
+                    settings = {
+                        ['rust-analyzer'] = {
+                            check = { command = 'clippy' },
+                        },
+                    },
+                },
                 -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
                 --
                 -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -686,37 +680,30 @@ require('lazy').setup({
             })
             require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
-            require('mason-lspconfig').setup {
-                handlers = {
-                    function(server_name)
-                        local server = servers[server_name] or {}
-                        -- merge capabilities from cmp
-                        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+            -- mason-lspconfig v2 uses Neovim's native LSP API instead of setup handlers.
+            for server_name, server in pairs(servers) do
+                server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
 
-                        -- Prevent attaching language servers that only support 'file' URIs
-                        -- (e.g. clangd) to buffers with non-file URIs (Diffview uses git://diff/...)
-                        -- If the buffer does not map to a local filename, detach the client.
-                        local user_on_attach = server.on_attach
-                        server.on_attach = function(client, bufnr)
-                            local ok, fname = pcall(function()
-                                return vim.uri_to_fname(vim.uri_from_bufnr(bufnr))
-                            end)
-                            if not ok or fname == '' then
-                                -- detach to avoid sending unsupported URIs to the server
-                                vim.lsp.buf_detach_client(bufnr, client.id)
-                                return
-                            end
-                            if user_on_attach then
-                                user_on_attach(client, bufnr)
-                            end
-                        end
+                -- Prevent file-only servers from attaching to virtual buffers.
+                local user_on_attach = server.on_attach
+                server.on_attach = function(client, bufnr)
+                    local ok, uri = pcall(vim.uri_from_bufnr, bufnr)
+                    if not ok or type(uri) ~= 'string' or not uri:match '^file://' then
+                        vim.lsp.buf_detach_client(bufnr, client.id)
+                        return
+                    end
+                    if user_on_attach then
+                        user_on_attach(client, bufnr)
+                    end
+                end
 
-                        require('lspconfig')[server_name].setup(server)
-                    end,
-                },
-                automatic_installation = true,
-                ensure_installed = {},
-            }
+                vim.lsp.config(server_name, server)
+            end
+
+            require('mason-lspconfig').setup { automatic_enable = false }
+            for server_name in pairs(servers) do
+                vim.lsp.enable(server_name)
+            end
         end,
     },
 
@@ -756,6 +743,7 @@ require('lazy').setup({
                 lua = { 'stylua' },
                 json = { 'prettier' },
                 go = { 'goimports' },
+                rust = { 'rustfmt' },
                 -- Conform can also run multiple formatters sequentially
                 -- python = { "isort", "black" },
                 --
@@ -936,6 +924,7 @@ require('lazy').setup({
                 'markdown_inline',
                 'typescript',
                 'query',
+                'rust',
                 'vim',
                 'vimdoc',
             },

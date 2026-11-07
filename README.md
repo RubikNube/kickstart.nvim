@@ -103,6 +103,21 @@ nvim
 That's it! Lazy will install all the plugins you have. Use `:Lazy` to view
 the current plugin status. Hit `q` to close the window.
 
+### Rust development
+
+Install a Rust toolchain with Cargo, Clippy, and rustfmt. This configuration installs
+`rust-analyzer` and `codelldb` through Mason; check `:Mason` after starting Neovim.
+Rust files get LSP completion and diagnostics, Treesitter highlighting, and rustfmt
+formatting on save. Use `<leader>f` to format manually.
+
+To debug, open a Rust file inside a Cargo project, set a breakpoint with `<leader>db`
+or `<leader>b`, then press `<F5>` or `<leader>dc`. Choose **Rust: Debug Cargo binary**
+to build and launch a binary, or **Rust: Debug Cargo test** to build and launch a
+test executable. If Cargo builds several targets, select one from the prompt.
+The test action chooses the matching target automatically when you start from a
+Rust test file. Put breakpoints on executable statements inside the test body.
+`<F1>`, `<F2>`, and `<F3>` step into, over, and out; `<F7>` toggles the debug UI.
+
 #### Read The Friendly Documentation
 
 Read through the `init.lua` file in your configuration folder for more
