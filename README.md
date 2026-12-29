@@ -1,5 +1,7 @@
 # kickstart.nvim
 
+See the [local configuration guide](CONFIG.md) for this fork's module layout and startup order. The introduction below describes upstream Kickstart.
+
 ## Introduction
 
 A starting point for Neovim that is:
