@@ -322,6 +322,9 @@ require('lazy').setup({
                 { '<leader>s', group = '[S]earch' },
                 { '<leader>w', group = '[W]orkspace' },
                 { '<leader>t', group = '[T]oggle' },
+                { '<leader>g', group = '[G]it', mode = { 'n', 'x' } },
+                { '<leader>x', group = 'Trouble' },
+                { '<leader>q', group = 'Sessions and quickfix' },
                 { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
             },
         },
@@ -579,9 +582,10 @@ require('lazy').setup({
 
                     -- Toggle inlay hints if supported
                     if client and caps.inlayHintProvider then
-                        map('<leader>th', function()
-                            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
-                        end, '[T]oggle Inlay [H]ints')
+                        map('<leader>ti', function()
+                            local filter = { bufnr = event.buf }
+                            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+                        end, '[T]oggle [I]nlay hints')
                     end
                 end,
             })
@@ -646,19 +650,7 @@ require('lazy').setup({
                         },
                     },
                 },
-                angularls = {
-                    cmd = { 'ngserver' },
-                    arg = {
-                        '--stdio',
-                        '--tsProbeLocations',
-                        '/usr/lib/node_modules/',
-                        '--ngProbeLocations',
-                        '/usr/lib/node_modules/@angular/language-server/node_modules',
-                    },
-                    filetypes = { 'typescript', 'html', 'typescriptreact', 'typescript.tsx', 'htmlangular' },
-                    root_markers = { 'angular.json', 'nx.json' },
-                    settings = {},
-                },
+                angularls = {},
             }
 
             -- Ensure the servers and tools above are installed
@@ -677,6 +669,8 @@ require('lazy').setup({
             local ensure_installed = vim.tbl_keys(servers or {})
             vim.list_extend(ensure_installed, {
                 'stylua', -- Used to format Lua code
+                'prettier',
+                'goimports',
             })
             require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 

@@ -6,7 +6,6 @@ vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 vim.keymap.set('n', '<leader>ql', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix [L]ist' })
 
 vim.keymap.set('n', '<leader>pv', vim.cmd.Ex)
-vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, { desc = '[C]ode [A]ction' })
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
 -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
 -- is not what someone will guess without a bit more experience.
@@ -61,6 +60,26 @@ vim.keymap.set('n', '<leader>gs', '<cmd>Git<CR>', { desc = '[G]it [S]tatus' })
 -- Git Diffview keymaps
 vim.keymap.set('n', '<leader>gd', '<cmd>DiffviewOpen<CR>', { desc = '[G]it [D]iffview Open' })
 vim.keymap.set('n', '<leader>gD', '<cmd>DiffviewClose<CR>', { desc = '[G]it [D]iffview Close' })
+vim.keymap.set('n', '<leader>gh', '<cmd>DiffviewFileHistory %<CR>', { desc = 'Git file history' })
+vim.keymap.set('x', '<leader>gh', ':DiffviewFileHistory<CR>', { desc = 'Git history of selected lines' })
+
+for key, picker in pairs { gc = 'git_commits', gB = 'git_branches', gt = 'git_stash', gf = 'git_files' } do
+    vim.keymap.set('n', '<leader>' .. key, function()
+        require('telescope.builtin')[picker]()
+    end, { desc = 'Browse ' .. picker:gsub('_', ' ') })
+end
+
+vim.keymap.set('n', '<leader>gm', function()
+    -- Prefer the remote's default branch, including repositories that use a custom name.
+    for _, ref in ipairs { 'refs/remotes/origin/HEAD', 'refs/heads/main', 'refs/heads/master' } do
+        local result = vim.system({ 'git', 'rev-parse', '--verify', ref }, { text = true }):wait()
+        if result.code == 0 then
+            vim.cmd.DiffviewOpen(vim.trim(result.stdout) .. '...HEAD')
+            return
+        end
+    end
+    vim.notify('No default branch found. Use :DiffviewOpen <base>...HEAD', vim.log.levels.WARN)
+end, { desc = 'Compare HEAD with default branch from merge base' })
 
 -- Keybinds to make split navigation easier.
 --  Use CTRL+<hjkl> to switch between windows

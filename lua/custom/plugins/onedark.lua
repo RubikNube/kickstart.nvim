@@ -5,8 +5,6 @@ return {
         require('onedark').setup {
             style = 'darker',
         }
-    end,
-    init = function()
         vim.cmd.colorscheme 'onedark'
     end,
 }
