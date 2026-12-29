@@ -53,6 +53,11 @@ vim.keymap.set('n', '<leader>cdt', function()
     vim.notify('Changed terminal directory to: ' .. dir)
 end, { desc = '[C]hange [D]irectory of [T]ab to current file path' })
 
+-- Git history and status
+vim.keymap.set('n', '<leader>gg', '<cmd>Flog -all<CR>', { desc = '[G]it [G]raph (all branches)' })
+vim.keymap.set('n', '<leader>gl', '<cmd>Flog<CR>', { desc = '[G]it [L]og (current branch)' })
+vim.keymap.set('n', '<leader>gs', '<cmd>Git<CR>', { desc = '[G]it [S]tatus' })
+
 -- Git Diffview keymaps
 vim.keymap.set('n', '<leader>gd', '<cmd>DiffviewOpen<CR>', { desc = '[G]it [D]iffview Open' })
 vim.keymap.set('n', '<leader>gD', '<cmd>DiffviewClose<CR>', { desc = '[G]it [D]iffview Close' })
